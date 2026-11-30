@@ -1078,12 +1078,12 @@ Mat4x4 camera_projection(Camera c, double aspect) {
 
 Scene scene_new(void) {
     Scene s;
-    s.cam.pos    = vec3(50, 100, 200);
+    s.cam.pos    = vec3(-10, 25, -30);
     s.cam.target = vec3(0, 0, 0);
     s.cam.up     = vec3(0, 1, 0);
     s.cam.fovY   = 1.2;
     s.cam.near   = 0.1;
-    s.cam.far    = 1000;
+    s.cam.far    = 500;
     s.sunDir     = vec3(0.5, 1.0, 0.3);
     s.fog.enabled = 1;
     s.fog.near    = 100;
