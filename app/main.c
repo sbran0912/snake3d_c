@@ -28,7 +28,6 @@ static ShapeStyle cubeStyle = {
     .lineWidth = 1,
     .mode = STYLE_BOTH
 };
-static Mat4x4 *cubeModel;
 static Snake snake;
 
 
@@ -55,26 +54,22 @@ void draw(void) {
           snake.segments[0].vel = vec3_add(snake.segments[0].vel, (Vec3){.x = 0.0f, .y = -0.02f, .z = 0.0f});
     }
 
-
     if(l3d_key_pressed(KEY_SPACE)){
         growSnake(&snake);
     }
 
     updateSnake(&snake);
 
-    // DRAWING
-    // -------
+    // ------------------------
+    //        DRAWING
+    // ------------------------
     l3d_begin_scene(scene);
-    // Bodengitter zeichen
     l3d_draw_mesh(gridMesh, gridStyle, NULL);
-    // Schlange zeichnen
-    arr_delete(cubeModel);
-    size_t n = snake.len;
-    for (size_t i = 0; i < n; i++)
+
+    for (size_t i = 0; i < snake.len; i++)
     {
-        Mat4x4 m = mat4_translate(snake.segments[i].pos.x, snake.segments[i].pos.y, snake.segments[i].pos.z);
-        cubeModel = arr_push(cubeModel, &m);
-        l3d_draw_mesh(cubeMesh, cubeStyle, &cubeModel[i]);
+        Mat4x4 model = mat4_translate(snake.segments[i].pos.x, snake.segments[i].pos.y, snake.segments[i].pos.z);
+        l3d_draw_mesh(cubeMesh, cubeStyle, &model);
     }
 
 }
@@ -83,10 +78,7 @@ int main(void) {
     snake = initSnake(SNAKE_LEN, (Vec3){ .x = -20, .y = 1, .z = 0 },(Vec3){ .x = 0, .y = 0, .z = 0 }, RESTLEN);
     snake.segments[0].vel = (Vec3){.x = 0.05f, .y = 0.0f, .z = 0.0f};
 
-    cubeModel = arr_create(SNAKE_LEN, sizeof(Mat4x4));
     scene = scene_new();
-
-    // Meshes EINMAL erzeugen und wiederverwenden.
     gridMesh = make_grid_mesh(EDGE_LENGTH, EDGE_CELLS);
     cubeMesh = make_cube_mesh(CUBE_SIZE, CUBE_SIZE, CUBE_SIZE);
 
@@ -97,15 +89,12 @@ int main(void) {
     }
 
     l3d_set_batch_sort(1);
-
-    // Loop für Animation
     l3d_start_animation(draw);
 
     // Aufraeumen (nach dem Schliessen des Fensters).
     mesh_free(&gridMesh);
     mesh_free(&cubeMesh);
     arr_free(snake.segments);
-    arr_free(cubeModel);
 
     return 0;
 }
