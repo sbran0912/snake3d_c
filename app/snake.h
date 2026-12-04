@@ -3,14 +3,22 @@
 #include "lib3d_util.h"
 #include <stddef.h>
 
-typedef struct Snake {
+typedef struct Segment {
     Vec3 pos;
     Vec3 vel;
+} Segment;
+
+typedef struct Snake {
+    Segment *segments;
+    float head;
+    size_t len;
     float restlen;
+
 } Snake;
 
-Snake *init_snake (size_t count, Vec3 start, Vec3 vel, float restlen);
-void follow_target(Snake *segment, Snake *target);
-void update_snake(Snake *snake, size_t count);
+Snake initSnake(size_t count, Vec3 start, Vec3 vel, float restlen);
+void followTarget(Segment *segment, Segment *target, float restlen);
+void updateSnake(Snake *snake);
+void growSnake(Snake *snake);
 
 #endif  //SNAKE_H

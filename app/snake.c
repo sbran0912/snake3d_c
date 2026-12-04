@@ -2,33 +2,35 @@
 #include <stddef.h>
 #include <stdio.h>
 #include "lib3d_util.h"
+#include <stdlib.h>
 
-Snake *init_snake (size_t count, Vec3 start, Vec3 vel, float restlen) {
-    if (count <= 0)
-        return NULL;
-
-    Snake *snake = arr_create((size_t)count, sizeof(Snake));
-    if (snake == NULL)
-        return NULL;
-
+Snake initSnake(size_t count, Vec3 start, Vec3 vel, float restlen) {
+    Segment *segments = arr_create(count, sizeof(Segment));
     for (size_t i = 0; i < count; i++) {
         Vec3 pos = { start.x - i * restlen, start.y, start.z };
-        snake = arr_push(snake, &(Snake){ .pos = pos, .vel = vel, .restlen = restlen});
+        segments = arr_push(segments, &(Segment){ .pos = pos, .vel = vel });
     }
-
-    return snake;
+    return (Snake){ .segments = segments, .len = count,
+                    .restlen = restlen, .head = 0 };
 }
 
-void follow_target(Snake *segment, Snake *target) {
+void followTarget(Segment *segment, Segment *target, float restlen) {
     Vec3 direction = vec3_sub(target->pos, segment->pos);
-    float expand = vec3_length(direction) - segment->restlen;
+    float expand = vec3_length(direction) - restlen;
     direction = vec3_normalize(direction);
     segment->vel = vec3_scale(direction, expand * 0.1);
     segment->pos = vec3_add(segment->pos, segment->vel);
 }
 
-void update_snake(Snake *snake, size_t count) {
-    for (size_t i = 1; i < count; i++) {
-        follow_target(&snake[i], &snake[i - 1]);
+void updateSnake(Snake *snake) {
+    snake->segments[0].pos = vec3_add(snake->segments[0].pos, snake->segments[0].vel);
+    for (size_t i = 1; i < snake->len; i++) {
+        followTarget(&snake->segments[i], &snake->segments[i - 1], snake->restlen);
     }
+}
+
+void growSnake(Snake *snake) {
+    Segment seg = snake->segments[snake->len-1];
+    snake->segments = arr_push(snake->segments, &seg);
+    snake->len++;
 }

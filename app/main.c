@@ -28,32 +28,39 @@ static ShapeStyle cubeStyle = {
     .lineWidth = 1,
     .mode = STYLE_BOTH
 };
-static Mat4x4* cubeModel;
-static Snake* snake;
+static Mat4x4 *cubeModel;
+static Snake snake;
 
 
 void draw(void) {
     // Schlange bewegen
     if (l3d_key_pressed(KEY_UP)){
-        snake[0].vel = vec3_add(snake[0].vel, (Vec3){.x = 0.0f, .y = 0.0f, .z = 0.1f});
+        snake.segments[0].vel = vec3_add(snake.segments[0].vel, (Vec3){.x = 0.0f, .y = 0.0f, .z = 0.02f});
     }
     if (l3d_key_pressed(KEY_RIGHT)){
-        snake[0].vel = vec3_add(snake[0].vel, (Vec3){.x = -0.1f, .y = 0.0f, .z = 0.0f});
+        snake.segments[0].vel = vec3_add(snake.segments[0].vel, (Vec3){.x = -0.02f, .y = 0.0f, .z = 0.0f});
     }
     if (l3d_key_pressed(KEY_DOWN)){
-        snake[0].vel = vec3_add(snake[0].vel, (Vec3){.x = 0.0f, .y = 0.0f, .z = -0.1f});
+        snake.segments[0].vel = vec3_add(snake.segments[0].vel, (Vec3){.x = 0.0f, .y = 0.0f, .z = -0.02f});
     }
     if (l3d_key_pressed(KEY_LEFT)){
-        snake[0].vel = vec3_add(snake[0].vel, (Vec3){.x = 0.1f, .y = 0.0f, .z = 0.0f});
+        snake.segments[0].vel = vec3_add(snake.segments[0].vel, (Vec3){.x = 0.02f, .y = 0.0f, .z = 0.0f});
     }
 
-    snake[0].pos = vec3_add(snake[0].pos, snake[0].vel);
-    update_snake(snake, SNAKE_LEN);
-
-    for (size_t i = 0; i < SNAKE_LEN; i++) {
-        //printf("snake[%ld]: (%f, %f, %f)\n", i, snake[i].pos.x, snake[i].pos.y, snake[i].pos.z);
-        //printf("snake[%ld]: (%f, %f, %f)\n", i, snake[i].vel.x, snake[i].vel.y, snake[i].vel.z);
+    if(l3d_key_pressed(KEY_S)) {
+          snake.segments[0].vel = vec3_add(snake.segments[0].vel, (Vec3){.x = 0.0f, .y = 0.02f, .z = 0.0f});
     }
+
+    if(l3d_key_pressed(KEY_D)) {
+          snake.segments[0].vel = vec3_add(snake.segments[0].vel, (Vec3){.x = 0.0f, .y = -0.02f, .z = 0.0f});
+    }
+
+
+    if(l3d_key_pressed(KEY_SPACE)){
+        growSnake(&snake);
+    }
+
+    updateSnake(&snake);
 
     // DRAWING
     // -------
@@ -62,10 +69,10 @@ void draw(void) {
     l3d_draw_mesh(gridMesh, gridStyle, NULL);
     // Schlange zeichnen
     arr_delete(cubeModel);
-    size_t n = arr_len(snake);
+    size_t n = snake.len;
     for (size_t i = 0; i < n; i++)
     {
-        Mat4x4 m = mat4_translate(snake[i].pos.x, snake[i].pos.y, snake[i].pos.z);
+        Mat4x4 m = mat4_translate(snake.segments[i].pos.x, snake.segments[i].pos.y, snake.segments[i].pos.z);
         cubeModel = arr_push(cubeModel, &m);
         l3d_draw_mesh(cubeMesh, cubeStyle, &cubeModel[i]);
     }
@@ -73,10 +80,10 @@ void draw(void) {
 }
 
 int main(void) {
-    snake = init_snake(SNAKE_LEN, (Vec3){ .x = -20, .y = 1, .z = 0 },(Vec3){ .x = 0, .y = 0, .z = 0 }, RESTLEN);
-    snake[0].vel = (Vec3){.x = 0.1f, .y = 0.0f, .z = 0.0f};
-    cubeModel = arr_create(SNAKE_LEN, sizeof(Mat4x4));
+    snake = initSnake(SNAKE_LEN, (Vec3){ .x = -20, .y = 1, .z = 0 },(Vec3){ .x = 0, .y = 0, .z = 0 }, RESTLEN);
+    snake.segments[0].vel = (Vec3){.x = 0.05f, .y = 0.0f, .z = 0.0f};
 
+    cubeModel = arr_create(SNAKE_LEN, sizeof(Mat4x4));
     scene = scene_new();
 
     // Meshes EINMAL erzeugen und wiederverwenden.
@@ -97,7 +104,7 @@ int main(void) {
     // Aufraeumen (nach dem Schliessen des Fensters).
     mesh_free(&gridMesh);
     mesh_free(&cubeMesh);
-    arr_free(snake);
+    arr_free(snake.segments);
     arr_free(cubeModel);
 
     return 0;
