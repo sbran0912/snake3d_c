@@ -23,10 +23,6 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 /* ------------------------------------------------------------------
  * TYPEN
  * ------------------------------------------------------------------ */
@@ -146,9 +142,5 @@ void     hm_put(HashMap *m, const void *key, const void *val);
 void     hm_remove(HashMap *m, const void *key);
 void     hm_foreach(HashMap *m, void (*cb)(const void *key, void *val, void *ud),
                     void *ud);
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif // LIB3D_UTIL_H

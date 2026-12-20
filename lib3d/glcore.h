@@ -12,10 +12,6 @@
 
 #include <stddef.h>
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 /* --- GL-Datentypen --- */
 typedef unsigned int  GLenum;
 typedef unsigned char GLboolean;
@@ -129,9 +125,5 @@ L3D_GL_FUNCS(L3D_GL_DECL)
 
 // Laedt alle Funktionszeiger; liefert 1 bei Erfolg, sonst 0.
 int l3d_gl_load(void);
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif // GLCORE_H

@@ -1078,12 +1078,12 @@ Mat4x4 camera_projection(Camera c, double aspect) {
 
 Scene scene_new(void) {
     Scene s;
-    s.cam.pos    = vec3(-10, 25, -30);
+    s.cam.pos    = vec3(50, 100, 200);
     s.cam.target = vec3(0, 0, 0);
     s.cam.up     = vec3(0, 1, 0);
     s.cam.fovY   = 1.2;
     s.cam.near   = 0.1;
-    s.cam.far    = 500;
+    s.cam.far    = 1000;
     s.sunDir     = vec3(0.5, 1.0, 0.3);
     s.fog.enabled = 1;
     s.fog.near    = 100;
@@ -1288,6 +1288,7 @@ int l3d_init(void) {
 
     fullscreen = 0;
     toggleFullscreenWanted = 0;
+    looping = 1;
 
     glfwSetCursorPosCallback(window, on_cursor_pos);
     glfwSetMouseButtonCallback(window, on_mouse_button);
@@ -1297,24 +1298,40 @@ int l3d_init(void) {
     return 1;
 }
 
+int l3d_should_close(void) {
+    return !looping || glfwWindowShouldClose(window);
+}
+
+void l3d_frame_begin(void) {
+    double t = glfwGetTime() - startTime;
+    glUniform1f(locTime, (float) t);
+}
+
+void l3d_frame_end(void) {
+    l3d_flush_batch();
+
+    glfwSwapBuffers(window);
+    glfwPollEvents();
+
+    // F11-Umschaltung (nach PollEvents anwenden).
+    if (toggleFullscreenWanted) {
+        toggleFullscreenWanted = 0;
+        l3d_toggle_fullscreen();
+    }
+}
+
+void l3d_shutdown(void) {
+    glfwTerminate();
+}
+
 void l3d_start_animation(void (*fn)(void)) {
     looping = 1;
-    while (looping && !glfwWindowShouldClose(window)) {
-        double t = glfwGetTime() - startTime;
-        glUniform1f(locTime, (float) t);
+    while (!l3d_should_close()) {
+        l3d_frame_begin();
 
         fn();
 
-        l3d_flush_batch();
-
-        glfwSwapBuffers(window);
-        glfwPollEvents();
-
-        // F11-Umschaltung (nach PollEvents anwenden).
-        if (toggleFullscreenWanted) {
-            toggleFullscreenWanted = 0;
-            l3d_toggle_fullscreen();
-        }
+        l3d_frame_end();
     }
     glfwTerminate();
 }

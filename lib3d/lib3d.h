@@ -29,10 +29,6 @@
 
 #include "lib3d_util.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 /* ------------------------------------------------------------------
  * TYPEN
  *
@@ -245,6 +241,18 @@ int  l3d_init(void);                         // 1 = ok, 0 = Fehler
 void l3d_start_animation(void (*draw)(void));
 void l3d_no_loop(void);
 
+// Manuelle Frame-Schleife (Alternative zu l3d_start_animation):
+//   while (!l3d_should_close()) {
+//       l3d_frame_begin();
+//       ... zeichnen ...
+//       l3d_frame_end();
+//   }
+//   l3d_shutdown();
+int  l3d_should_close(void);                 // 1 = Fenster schliessen bzw. l3d_no_loop()
+void l3d_frame_begin(void);                  // Zeit-Uniform fuer diesen Frame setzen
+void l3d_frame_end(void);                    // Batch flushen, tauschen, Events pollen
+void l3d_shutdown(void);                     // GLFW beenden (nach der Schleife)
+
 // Fenster / Eingabe
 int  l3d_get_width(void);
 int  l3d_get_height(void);
@@ -324,9 +332,5 @@ void l3d_circle(double x, double y, double z, double radius, DrawStyle style,
                 int segments, const Mat4x4 *model);
 void l3d_polygon(const double *pts, int nfloats, DrawStyle style,
                  const Mat4x4 *model);
-
-#ifdef __cplusplus
-}
-#endif
 
 #endif // LIB3D_H
