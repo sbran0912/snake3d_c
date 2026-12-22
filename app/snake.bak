@@ -1,0 +1,84 @@
+#include "snake.h"
+#include <stddef.h>
+#include <stdio.h>
+#include "lib3d.h"
+#include "lib3d_util.h"
+#include <stdlib.h>
+
+Snake initSnake(size_t count, Vec3 start, Vec3 vel, float restlen) {
+    Segment *segments = arr_create(count, sizeof(Segment));
+    for (size_t i = 0; i < count; i++) {
+        Vec3 pos = { start.x - i * restlen, start.y, start.z };
+        segments = arr_push(segments, &(Segment){ .pos = pos, .vel = vel });
+    }
+    return (Snake){ .segments = segments, .len = count,
+                    .restlen = restlen, .head = 0 };
+}
+
+void followTarget(Segment *segment, Segment *target, float restlen) {
+    Vec3 direction = vec3_sub(target->pos, segment->pos);
+    float expand = vec3_length(direction) - restlen;
+    direction = vec3_normalize(direction);
+    segment->vel = vec3_scale(direction, expand * 0.1);
+    segment->pos = vec3_add(segment->pos, segment->vel);
+}
+
+void updateSnake(Snake *snake) {
+    snake->segments[0].pos = vec3_add(snake->segments[0].pos, snake->segments[0].vel);
+    for (size_t i = 1; i < snake->len; i++) {
+        followTarget(&snake->segments[i], &snake->segments[i - 1], snake->restlen);
+    }
+}
+
+void steerSnake(Snake *snake) {
+    if (l3d_key_pressed(KEY_UP)){
+        snake->segments[0].vel = vec3_add(snake->segments[0].vel, (Vec3){.x = 0.0f, .y = 0.0f, .z = -0.02f});
+    }
+    if (l3d_key_pressed(KEY_RIGHT)){
+        snake->segments[0].vel = vec3_add(snake->segments[0].vel, (Vec3){.x = 0.02f, .y = 0.0f, .z = 0.0f});
+    }
+    if (l3d_key_pressed(KEY_DOWN)){
+        snake->segments[0].vel = vec3_add(snake->segments[0].vel, (Vec3){.x = 0.0f, .y = 0.0f, .z = 0.02f});
+    }
+    if (l3d_key_pressed(KEY_LEFT)){
+        snake->segments[0].vel = vec3_add(snake->segments[0].vel, (Vec3){.x = -0.02f, .y = 0.0f, .z = 0.0f});
+    }
+
+    if(l3d_key_pressed(KEY_S)) {
+          snake->segments[0].vel = vec3_add(snake->segments[0].vel, (Vec3){.x = 0.0f, .y = 0.02f, .z = 0.0f});
+    }
+
+    if(l3d_key_pressed(KEY_D)) {
+          snake->segments[0].vel = vec3_add(snake->segments[0].vel, (Vec3){.x = 0.0f, .y = -0.02f, .z = 0.0f});
+    }
+
+}
+
+void growSnake(Snake *snake) {
+    Segment seg = snake->segments[snake->len-1];
+    snake->segments = arr_push(snake->segments, &seg);
+    snake->len++;
+}
+
+Spring initSpring(float k, float d, Segment a, Segment b) {
+    Spring spring = { .k = k, .d = d, .a = a, .b = b };
+    Vec3 connect = vec3_sub(b.pos, a.pos);
+    spring.restLength = vec3_length(connect);
+    return spring;
+}
+
+SpringForces calcForces(Spring spring) {
+  Vec3 connect = vec3_sub(spring.b.pos, spring.a.pos);
+  double expand = vec3_length(connect) - spring.restLength;
+  connect = vec3_normalize(connect);
+  Vec3 fs = vec3_scale(connect, -spring.k * expand);
+
+  Vec3 vel_total = vec3_sub(spring.b.vel, spring.a.vel);
+  double vel_connect_mag = vec3_dot(connect, vel_total);
+  Vec3 fd = vec3_scale(connect, vel_connect_mag * -spring.d);
+
+  Vec3 ft = vec3_add(fd, fs);
+  Vec3 f_a = vec3_scale(ft, -1);
+  Vec3 f_b = ft;
+  return (SpringForces){ .force_a = f_a, .force_b = f_b};
+}

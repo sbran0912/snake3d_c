@@ -14,12 +14,13 @@
 #define RESTLEN 3
 
 int main(void) {
-    /* --- Zustand (alles lokal in main) --- */
-    Snake snake = initSnake(SNAKE_LEN, (Vec3){ .x = -20, .y = 1, .z = 0 },
-                            (Vec3){ .x = 0, .y = 0, .z = 0 }, RESTLEN);
-    snake.segments[0].vel = (Vec3){ .x = 0.05f, .y = 0.0f, .z = 0.0f };
-
+    /* --- Initialisierung--- */
     Scene scene = scene_new();
+    scene.cam.pos    = vec3(10, 30, 20);   // schräg oben, +x rechtes, +y oben, +z vorne
+    scene.cam.target = vec3(0, 0, 0);      // Mitte des Gitters
+    scene.cam.up     = vec3(0, 1, 0);
+    scene.cam.fovY   = 1.2;
+
     Mesh gridMesh = make_grid_mesh(EDGE_LENGTH, EDGE_CELLS);
     Mesh cubeMesh = make_cube_mesh(CUBE_SIZE, CUBE_SIZE, CUBE_SIZE);
 
@@ -35,44 +36,26 @@ int main(void) {
         .mode = STYLE_BOTH
     };
 
-    /* --- Start --- */
     if (!l3d_init()) {
         fprintf(stderr, "snake3d: Initialisierung fehlgeschlagen\n");
         return 1;
     }
     l3d_set_batch_sort(1);
 
+    /* --- Start --- */
+    Snake snake = initSnake(SNAKE_LEN, (Vec3){ .x = -20, .y = 1, .z = 0 }, (Vec3){ .x = 0.1f, .y = 0, .z = 0 }, RESTLEN);
+
     /* --- Render-Loop --- */
     while (!l3d_should_close()) {
 
-        // Schlange bewegen
-        if (l3d_key_pressed(KEY_UP)) {
-            snake.segments[0].vel = vec3_add(snake.segments[0].vel, (Vec3){.x = 0.0f, .y = 0.0f, .z = 0.02f});
-        }
-        if (l3d_key_pressed(KEY_RIGHT)) {
-            snake.segments[0].vel = vec3_add(snake.segments[0].vel, (Vec3){.x = -0.02f, .y = 0.0f, .z = 0.0f});
-        }
-        if (l3d_key_pressed(KEY_DOWN)) {
-            snake.segments[0].vel = vec3_add(snake.segments[0].vel, (Vec3){.x = 0.0f, .y = 0.0f, .z = -0.02f});
-        }
-        if (l3d_key_pressed(KEY_LEFT)) {
-            snake.segments[0].vel = vec3_add(snake.segments[0].vel, (Vec3){.x = 0.02f, .y = 0.0f, .z = 0.0f});
-        }
-        if (l3d_key_pressed(KEY_S)) {
-            snake.segments[0].vel = vec3_add(snake.segments[0].vel, (Vec3){.x = 0.0f, .y = 0.02f, .z = 0.0f});
-        }
-        if (l3d_key_pressed(KEY_D)) {
-            snake.segments[0].vel = vec3_add(snake.segments[0].vel, (Vec3){.x = 0.0f, .y = -0.02f, .z = 0.0f});
-        }
+        // Schlange bewegen oder wachsen
+        steerSnake(&snake);
         if (l3d_key_pressed(KEY_SPACE)) {
             growSnake(&snake);
         }
-
         updateSnake(&snake);
 
-        // ------------------------
-        //        DRAWING
-        // ------------------------
+        // Drawing
         l3d_frame_begin();          // Zeit-Uniform setzen
         l3d_begin_scene(scene);     // Hintergrund, Nebel, Kamera
         l3d_draw_mesh(gridMesh, gridStyle, NULL);
@@ -85,11 +68,12 @@ int main(void) {
         l3d_frame_end();            // flushen, tauschen, Events pollen
     }
 
-    /* --- Aufraeumen --- */
+    /* --- Aufräumen --- */
     l3d_shutdown();                 // glfwTerminate
     mesh_free(&gridMesh);
     mesh_free(&cubeMesh);
     arr_free(snake.segments);
+    arr_free(snake.springs);
 
     return 0;
 }
