@@ -1,7 +1,7 @@
-# Paralleler Build mit gcc und clang.
-CC = clang-22
-CFLAGS = -Wall -Wextra -O2 -std=c17 -Ilib3d
-CFLAGS_DEBUG = -Wall -Wextra -O0 -g3 -std=c17 -Ilib3d
+# Build mit gcc oder clang.
+CC = gcc
+CFLAGS = -Wall -Wextra -O2 -std=c23 -Ilib3d
+CFLAGS_DEBUG = -Wall -Wextra -O0 -g3 -std=c23 -Ilib3d
 LDFLAGS = -lglfw -lGL -lm
 
 APPNAME = snake

@@ -17,14 +17,14 @@ Snake initSnake(size_t count, Vec3 start, Vec3 vel, float restlen) {
                 start.z
             },
             .vel = vel,
-            .mass = (i=0 ? 500 : 100)
+            .mass = (i==0 ? 100000 : 100)
         };
         segments = arr_push(segments, &segment);
 
         if (i > 0) {
             Spring spring = {
-                .k = 0.1f,
-                .d = 0.1f,
+                .k = 5.0f,
+                .d = 5.0f,
                 .idx_a = i - 1,
                 .idx_b = i,
             };
@@ -59,24 +59,26 @@ SpringForces calcForces(Spring spring, const Segment *segments, float restlen) {
 
 void updateSnake(Snake *snake) {
 
-    size_t count = snake->len - 1;
-    SpringForces *forces = arr_create(count, sizeof(*forces));
+    size_t countSprings = snake->len - 1;
+    SpringForces *forces = arr_create(countSprings, sizeof(*forces));
 
     // Zuerst alle Kräfte berechnen.
-    for (size_t i = 0; i < count; i++) {
+    for (size_t i = 0; i < countSprings; i++) {
         SpringForces sf = calcForces(snake->springs[i], snake->segments, snake->restlen);
         forces = arr_push(forces, &sf);
     }
 
     // Anschließend die Geschwindigkeiten aktualisieren.
-    for (size_t i = 0; i < count; i++) {
+    for (size_t i = 0; i < countSprings; i++) {
         Spring spring = snake->springs[i];
 
         Segment *a = &snake->segments[spring.idx_a];
         Segment *b = &snake->segments[spring.idx_b];
+        Vec3 acc_a = vec3_scale(forces[i].force_a, 1.0f / a->mass);
+        Vec3 acc_b = vec3_scale(forces[i].force_b, 1.0f / b->mass);
 
-        a->vel = vec3_add(a->vel, forces[i].force_a);
-        b->vel = vec3_add(b->vel, forces[i].force_b);
+        a->vel = vec3_add(a->vel, acc_a);
+        b->vel = vec3_add(b->vel, acc_b);
     }
 
     arr_free(forces);

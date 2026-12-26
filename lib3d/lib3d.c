@@ -1166,6 +1166,16 @@ int l3d_init(void) {
         return 0;
     }
 
+    // Test
+    printf("GLFW: %s\n", glfwGetVersionString());
+
+    if (glfwGetPlatform() == GLFW_PLATFORM_WAYLAND)
+        printf("Backend: Wayland\n");
+    else if (glfwGetPlatform() == GLFW_PLATFORM_X11)
+        printf("Backend: X11\n");
+    // End Test
+
+
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
